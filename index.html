@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smartwear Kenya - Premium Unified Control Suite</title>
+    
+    <!-- Premium Font & Icon Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-base: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --sidebar-accent: #f1f5f9;
+            --card-bg: #ffffff;
+            --glass-border: rgba(226, 232, 240, 0.8);
+            --text-primary: #0f172a;
+            --text-secondary: #4b5563; /* High contrast fix */
+            --text-muted: #64748b;
+            --accent-gradient: linear-gradient(135deg, #1e293b, #0f172a);
+            --accent-solid: #0f172a;
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.06); /* Premium deep shadow */
+            --border-radius-xl: 24px; /* Luxurious rounded cards */
+            --border-radius-lg: 16px;
+            --border-radius-md: 12px;
+
+            --status-green: #10b981;
+            --status-yellow: #f59e0b;
+            --status-red: #ef4444;
+            --status-blue: #3b82f6;
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0f172a;
+            --bg-sidebar: #1e293b;
+            --sidebar-accent: #2d3748;
+            --card-bg: #1e293b;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            --accent-solid: #3b82f6;
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, width 0.2s ease;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR ARRANGEMENT --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--glass-border);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            flex-shrink: 0;
+            z-index: 100;
+            position: relative;
+        }
+
+        .sidebar.collapsed { width: 88px; padding: 24px 14px; }
+        .sidebar.collapsed .brand h2, 
+        .sidebar.collapsed .brand span,
+        .sidebar.collapsed .sidebar-menu span,
+        .sidebar.collapsed .submenu,
+        .sidebar.collapsed i.fa-chevron-down { display: none !important; }
+        .sidebar.collapsed .sidebar-menu a { justify-content: center; padding: 14px; }
+
+        .brand { position: relative; padding-left: 8px; }
+        .brand h2 { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--text-primary); }
+        .brand span { font-size: 9px; color: var(--text-muted); letter-spacing: 2.5px; font-weight: 700; display: block; margin-top: 1px; }
+
+        .collapse-btn {
+            position: absolute; right: -12px; top: 4px; background: var(--bg-sidebar);
+            border: 1px solid var(--glass-border); color: var(--text-primary);
+            width: 24px; height: 24px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; cursor: pointer; font-size: 11px; z-index: 10;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-menu { display: flex; flex-direction: column; gap: 6px; }
+        .menu-item-wrapper { display: flex; flex-direction: column; }
+        .sidebar-menu a {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-secondary);
+            text-decoration: none; font-weight: 600; font-size: 14px; border-radius: var(--border-radius-md); cursor: pointer;
+        }
+        .sidebar-menu a:hover { background-color: var(--sidebar-accent); color: var(--text-primary); }
+        .sidebar-menu a.active { background-color: #0f172a; color: #ffffff; }
+        [data-theme="dark"] .sidebar-menu a.active { background: var(--accent-gradient); }
+
+        .sidebar-menu i.fa-chevron-down { margin-left: auto; font-size: 10px; transition: transform 0.2s; }
+        .menu-item-wrapper.open i.fa-chevron-down { transform: rotate(180deg); }
+
+        .submenu { display: none; flex-direction: column; gap: 4px; padding-left: 32px; margin-top: 4px; }
+        .menu-item-wrapper.open .submenu { display: flex; }
+        .submenu a { padding: 8px 12px; font-size: 13px; font-weight: 500; }
+        .submenu a.sub-active { color: var(--status-blue); font-weight: 700; }
+
+        /* --- MAIN WORKSPACE FRAMES --- */
+        .main-content { flex: 1; padding: 24px 32px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+        .view-panel { display: none; flex-direction: column; gap: 24px; }
+        .view-panel.active-view { display: flex; }
+
+        /* --- UPGRADED TOP BAR CONFIGURATION --- */
+        .main-header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; position: relative; }
+        .search-container { position: relative; max-width: 400px; width: 100%; }
+        .search-container i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+        .search-container input {
+            width: 100%; padding: 12px 14px 12px 42px; border-radius: var(--border-radius-md);
+            border: 1px solid var(--glass-border); background-color: var(--card-bg); color: var(--text-primary); font-size: 14px; outline: none;
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .action-icon-btn {
+            background: var(--card-bg); border: 1px solid var(--glass-border); color: var(--text-primary);
+            width: 40px; height: 40px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+        }
+        .action-icon-btn:hover { background: var(--sidebar-accent); }
+
+        .notif-badge {
+            position: absolute; top: -2px; right: -2px; background: var(--status-red); color: white;
+            font-size: 9px; font-weight: 700; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+
+        .notif-dropdown {
+            position: absolute; top: 52px; right: 0; width: 320px; background: var(--card-bg); border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-md); box-shadow: var(--card-shadow); display: none; flex-direction: column; z-index: 200; overflow: hidden;
+        }
+        .notif-dropdown.active { display: flex; }
+        .notif-item { padding: 14px 16px; border-bottom: 1px solid var(--glass-border); font-size: 13px; color: var(--text-secondary); }
+        .notif-item:hover { background: var(--sidebar-accent); }
+        .user-profile-tag { font-weight: 700; font-size: 14px; color: var(--text-primary); margin-left: 6px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+        .welcome-alert-bar {
+            background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-xl);
+            padding: 20px 24px; box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: center;
+        }
+        .welcome-alert-bar h3 { font-size: 16px; font-weight: 700; }
+        .welcome-alert-bar p { font-size: 13.5px; color: var(--text-secondary); margin-top: 2px; }
+
+        /* --- PREVIOUS METRIC FLOW WITH ANIMATED COUNTERS --- */
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        @media (max-width: 1024px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .metrics-grid { grid-template-columns: 1fr; } }
+        
+        .metric-card {
+            background-color: var(--card-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-xl);
+            padding: 24px; box-shadow: var(--card-shadow); position: relative; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .metric-card:hover { transform: translateY(-2px); border-color: var(--text-muted); }
+        .metric-card.selected-metric-card { border-color: var(--status-blue); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .metric-card span.card-title { font-size: 13px; color: var(--text-secondary); font-weight: 600; display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .metric-card h3 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 10px; }
+
+        .metric-pill {
+            display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background-color: #f1f5f9; color: var(--text-secondary);
+        }
+        .metric-pill.green { background-color: rgba(16, 185, 129, 0.1); color: var(--status-green); }
+        .metric-pill.blue { background-color: rgba(59, 130, 246, 0.1); color: var(--status-blue); }
+        .metric-pill.red { background-color: rgba(239, 68, 68, 0.1); color: var(--status-red); }
+        .metric-pill.yellow { background-color: rgba(245, 158, 11, 0.1); color: var(--status-yellow); }
+
+        .details-drawer-panel {
+            background-color: var(--card-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-xl);
+            padding: 24px; box-shadow: var(--card-shadow); display: none; animation: fadeInSlide 0.3s ease-out forwards;
+        }
+        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 14px; margin-bottom: 16px; }
+        .drawer-header h4 { font-size: 15px; font-weight: 700; }
+        .close-drawer-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
+        .close-drawer-btn:hover { color: var(--text-primary); }
+
+        /* --- PREVIOUS SYMMETRICAL CHART SPLIT --- */
+        .visual-charts-split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
+        @media (max-width: 1024px) { .visual-charts-split { grid-template-columns: 1fr; } }
+        
+        .chart-card { background-color: var(--card-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-xl); padding: 24px; box-shadow: var(--card-shadow); position: relative; }
+        .chart-card h4 { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; }
+
+        /* --- ASYNC LIVE ACTIVITY & PROGRESS PANEL ROW (RESTORED TO BASE SEQUENCE) --- */
+        .integrated-updates-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; }
+        @media (max-width: 1024px) { .integrated-updates-row { grid-template-columns: 1fr; } }
+
+        .activity-card-stream { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
+        .activity-node-item { display: flex; gap: 12px; position: relative; padding-bottom: 4px; }
+        .activity-node-item::before {
+            content: ''; position: absolute; left: 15px; top: 32px; bottom: -12px; width: 2px;
+            background: var(--glass-border);
+        }
+        .activity-node-item:last-child::before { display: none; }
+        .activity-icon-wrap {
+            width: 32px; height: 32px; border-radius: 50%; background: var(--sidebar-accent);
+            display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; z-index: 2;
+        }
+        .activity-text-payload { display: flex; flex-direction: column; gap: 2px; }
+        .activity-text-payload p { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        .activity-text-payload span { font-size: 11px; color: var(--text-muted); }
+
+        /* --- INTERACTIVE ACTIONS & DATA CONTROLS --- */
+        .products-view-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .primary-add-btn {
+            background: #0f172a; color: #ffffff; border: none; padding: 11px 20px; font-size: 13px; font-weight: 700;
+            border-radius: var(--border-radius-md); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--card-shadow);
+        }
+        .primary-add-btn:hover { background: #1e293b; }
+        [data-theme="dark"] .primary-add-btn { background: var(--status-blue); }
+        [data-theme="dark"] .primary-add-btn:hover { background: #2563eb; }
+
+        .row-action-btn-group { display: flex; gap: 6px; }
+        .table-action-icon-btn {
+            background: transparent; border: 1px solid var(--glass-border); width: 28px; height: 28px;
+            border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+            font-size: 11px; color: var(--text-secondary);
+        }
+        .table-action-icon-btn:hover { background: var(--sidebar-accent); color: var(--text-primary); }
+        .table-action-icon-btn.delete-btn:hover { background: rgba(239, 68, 68, 0.1); color: var(--status-red); border-color: rgba(239, 68, 68, 0.2); }
+
+        /* --- DATA DIALOG MODAL LAYOUTS --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 500;
+        }
+        .modal-card {
+            background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-xl);
+            width: 100%; max-width: 480px; padding: 28px; box-shadow: var(--card-shadow); animation: fadeInSlide 0.25s ease-out;
+        }
+        .form-field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        .form-field-group label { font-size: 12px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; }
+        .form-field-group input, .form-field-group select {
+            padding: 11px 14px; border-radius: var(--border-radius-md); border: 1px solid var(--glass-border);
+            background: var(--bg-base); color: var(--text-primary); outline: none; font-size: 13.5px;
+        }
+        .asset-file-picker { border: 2px dashed var(--glass-border) !important; padding: 16px !important; text-align: center; cursor: pointer; }
+
+        .filter-tab-bar { display: inline-flex; background: var(--sidebar-accent); padding: 4px; border-radius: var(--border-radius-md); margin-bottom: 20px; gap: 4px; }
+        .filter-btn { border: none; background: transparent; padding: 6px 16px; font-size: 12px; font-weight: 700; color: var(--text-muted); border-radius: 8px; cursor: pointer; }
+        .filter-btn.active-tab { background: var(--card-bg); color: var(--text-primary); box-shadow: var(--card-shadow); }
+
+        .inventory-progress-stack { display: flex; flex-direction: column; gap: 16px; margin-top: 15px; }
+        .progress-meta-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--text-secondary); }
+        .progress-rail-track { width: 100%; height: 7px; background: var(--sidebar-accent); border-radius: 10px; overflow: hidden; margin-top: 4px; }
+        .progress-fill-bar { height: 100%; border-radius: 10px; width: 0; transition: width 1s ease-out; }
+
+        .premium-table-wrapper { width: 100%; overflow-x: auto; margin-top: 10px; }
+        .premium-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; min-width: 600px; }
+        .premium-table th { padding: 14px 16px; color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--glass-border); text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+        .premium-table td { padding: 16px; border-bottom: 1px solid var(--glass-border); color: var(--text-secondary); vertical-align: middle; }
+        .premium-table tr:last-child td { border-bottom: none; }
+
+        /* --- DISPATCH SCHEDULING CALENDAR MATRIX --- */
+        .calendar-split-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 24px; }
+        @media (max-width: 900px) { .calendar-split-layout { grid-template-columns: 1fr; } }
+        
+        .calendar-wrapper { display: flex; flex-direction: column; gap: 16px; }
+        .calendar-month-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; }
+        .calendar-day-label { font-size: 11px; font-weight: 700; color: var(--text-muted); padding-bottom: 6px; text-transform: uppercase; }
+        .calendar-cell {
+            padding: 12px 0; border-radius: var(--border-radius-md); font-size: 13px; font-weight: 600;
+            cursor: pointer; border: 1px solid transparent; background: var(--bg-base); position: relative;
+        }
+        .calendar-cell:hover { background: var(--sidebar-accent); border-color: var(--text-muted); }
+        .calendar-cell.current-today { background: var(--accent-solid); color: #ffffff !important; font-weight: 800; }
+        .calendar-cell.has-delivery::after {
+            content: ''; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+            width: 5px; height: 5px; background: var(--status-blue); border-radius: 50%;
+        }
+        .calendar-cell.selected-date { border-color: var(--status-blue); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .calendar-event-pane { display: flex; flex-direction: column; gap: 12px; }
+        .empty-event-notice { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 13.5px; }
+        .event-detail-card {
+            background: var(--bg-base); border-left: 4px solid var(--status-blue);
+            padding: 14px 16px; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+
+        .live-api-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--status-green); background: rgba(16, 185, 129, 0.08); padding: 4px 12px; border-radius: 30px; }
+        .live-api-badge span { width: 6px; height: 6px; background: var(--status-green); border-radius: 50%; }
+        .skeleton-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: var(--card-bg); border-radius: var(--border-radius-xl); display: flex; align-items: center; justify-content: center; z-index: 10; opacity: 1; transition: opacity 0.3s; pointer-events: none; }
+        .skeleton-overlay.hidden { opacity: 0; }
+        .spinner { width: 24px; height: 24px; border: 2px solid var(--sidebar-accent); border-top-color: var(--accent-solid); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- Collapsible Sidebar Navigation Panel Layout -->
+    <aside class="sidebar" id="appSidebar">
+        <div class="brand">
+            <h2>SMARTWEAR</h2>
+            <span>KENYA</span>
+            <button class="collapse-btn" onclick="toggleSidebar()"><i class="fa-solid fa-chevron-left" id="collapseIcon"></i></button>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a onclick="switchView(this, 'overview-view')" class="active"><i class="fa-solid fa-chart-pie"></i> <span>Overview Matrix</span></a>
+            
+            <div class="menu-item-wrapper" id="productsMenuWrapper">
+                <a onclick="toggleSubmenu(this)"><i class="fa-solid fa-box"></i> <span>Products Hub</span><i class="fa-solid fa-chevron-down"></i></a>
+                <div class="submenu">
+                    <a onclick="loadProductsCategoryView(this, 'Dresses')">Dresses</a>
+                    <a onclick="loadProductsCategoryView(this, 'Mini Skirts')">Mini Skirts</a>
+                    <a onclick="loadProductsCategoryView(this, 'Shoes')">Shoes</a>
+                    <a onclick="loadProductsCategoryView(this, 'Jumpsuits')">Jumpsuits</a>
+                    <a onclick="loadProductsCategoryView(this, 'Accessories')">Accessories</a>
+                </div>
+            </div>
+
+            <a onclick="switchView(this, 'orders-view')"><i class="fa-solid fa-receipt"></i> <span>Order Registry</span></a>
+            <a onclick="switchView(this, 'customers-view')"><i class="fa-solid fa-users"></i> <span>Customers</span></a>
+            <a onclick="switchView(this, 'analytics-view')" id="analyticsSidebarTriggerLink"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
+            <a onclick="switchView(this, 'marketing-view')"><i class="fa-solid fa-bullhorn"></i> <span>Marketing</span></a>
+            <a onclick="switchView(this, 'settings-view')"><i class="fa-solid fa-sliders"></i> <span>Settings</span></a>
+        </nav>
+    </aside>
+
+    <!-- Main Workspace Frame Container Space -->
+    <main class="main-content">
+        
+        <!-- Global Sync Top Header Action Array Bar -->
+        <header class="main-header">
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search parameters globally...">
+            </div>
+            
+            <div class="header-actions">
+                <div class="live-api-badge"><span></span> Website Hook Connected</div>
+
+                <div class="action-icon-btn" onclick="toggleNotifications()">
+                    <i class="fa-solid fa-bell"></i>
+                    <div class="notif-badge">3</div>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-item"><strong>Payment received</strong> Ksh 12,400 cleared via portal</div>
+                        <div class="notif-item"><strong>3 products</strong> running low in stock parameters</div>
+                        <div class="notif-item"><strong>Live Sync Hook:</strong> Synced checkout parameters successfully</div>
+                    </div>
+                </div>
+                <div class="action-icon-btn"><i class="fa-solid fa-comment-dots"></i></div>
+                <div class="action-icon-btn" onclick="toggleDarkMode()"><i class="fa-solid fa-moon" id="themeIcon"></i></div>
+                <div class="user-profile-tag">
+                    <span>Victor</span> <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Ambient Metadata Welcome Banner -->
+        <section class="welcome-alert-bar">
+            <div>
+                <h3>Good Morning, Victor 👋</h3>
+                <p>Your business panel is active and running in real-time syncing layout alignments with your public client e-commerce store portal.</p>
+            </div>
+            <div style="font-size: 12.5px; font-weight: 700; text-align: right; color: var(--text-secondary);">
+                <div>Nairobi • <i class="fa-solid fa-cloud-sun" style="color:var(--status-yellow);"></i> 19°C</div>
+                <div style="font-size: 11px; font-weight: 500; margin-top: 2px; color: var(--text-muted);">June 20, 2026</div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!--  VIEW PANEL 1: OVERVIEW MATRIX INTERFACE    -->
+        <!-- ========================================== -->
+        <div id="overview-view" class="view-panel active-view">
+            <!-- Row 1: Symmetrical Statistical Grid Metrics Cards -->
+            <section class="metrics-grid">
+                <div class="metric-card" onclick="revealMetricDetails('items-sold', this)">
+                    <div class="skeleton-overlay" id="skeletonFinance"><div class="spinner"></div></div>
+                    <span class="card-title">Items Sold Total</span>
+                    <h3><span class="counter-num" data-target="1496">0</span></h3>
+                    <span class="metric-pill green"><i class="fa-solid fa-arrow-up" style="margin-right:4px;"></i> +12% live feed</span>
+                </div>
+                <div class="metric-card" onclick="revealMetricDetails('gross-earnings', this)">
+                    <span class="card-title">Gross Earnings Revenue</span>
+                    <h3>Ksh <span class="counter-num" data-target="372000">0</span></h3>
+                    <span class="metric-pill blue">e-Commerce Channel</span>
+                </div>
+                <div class="metric-card" onclick="revealMetricDetails('active-clients', this)">
+                    <span class="card-title">Active Client Base</span>
+                    <h3><span class="counter-num" data-target="842">0</span></h3>
+                    <span class="metric-pill green">98% Retention</span>
+                </div>
+                <div class="metric-card" onclick="revealMetricDetails('incoming-orders', this)">
+                    <span class="card-title">Incoming Orders Today</span>
+                    <h3><span class="counter-num" data-target="64">0</span></h3>
+                    <span class="metric-pill red">Realtime processing</span>
+                </div>
+            </section>
+
+            <!-- Conditional Context Dropdown Dynamic Info Drawer -->
+            <section id="metricDetailsDrawer" class="details-drawer-panel">
+                <div class="drawer-header">
+                    <h4 id="drawerPanelTitle">Detailed Analysis Module</h4>
+                    <button class="close-drawer-btn" onclick="closeMetricDetailsDrawer()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="drawerPanelContentSpace"></div>
+            </section>
+
+            <!-- Row 2: Charts Matrix Section Area Split Frame -->
+            <section class="visual-charts-split">
+                <div class="chart-card">
+                    <h4>Monthly Sales Performance Trends</h4>
+                    <div style="height: 240px; position: relative;">
+                        <canvas id="salesTrendsLineChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h4>Inventory Allocation Monitor</h4>
+                    <div class="inventory-progress-stack">
+                        <div>
+                            <div class="progress-meta-row"><span>Dresses Category</span><span>95% Healthy</span></div>
+                            <div class="progress-rail-track"><div class="progress-fill-bar" style="width: 95%; background-color: var(--status-green);"></div></div>
+                        </div>
+                        <div>
+                            <div class="progress-meta-row"><span>Mini Skirts Design Registry</span><span>70% Balanced</span></div>
+                            <div class="progress-rail-track"><div class="progress-fill-bar" style="width: 70%; background-color: var(--status-yellow);"></div></div>
+                        </div>
+                        <div>
+                            <div class="progress-meta-row"><span>Shoes Line</span><span>45% Moderate</span></div>
+                            <div class="progress-rail-track"><div class="progress-fill-bar" style="width: 45%; background-color: var(--status-yellow);"></div></div>
+                        </div>
+                        <div>
+                            <div class="progress-meta-row"><span>Accessories & Bags Variant</span><span style="color:var(--status-red);"><i class="fa-solid fa-triangle-exclamation"></i> 15% Low Stock</span></div>
+                            <div class="progress-rail-track"><div class="progress-fill-bar" style="width: 15%; background-color: var(--status-red);"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 3: Integrated Linear Metrics Component Rows (Activity Stream & Product Spotlight) -->
+            <section class="integrated-updates-row">
+                <!-- Restored inline alignment for real-time live activity updates feed -->
+                <div class="chart-card">
+                    <h4>Live Activity Stream</h4>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:-14px; margin-bottom:15px;">Real-time checkout socket alerts</p>
+                    <div class="activity-card-stream">
+                        <div class="activity-node-item">
+                            <div class="activity-icon-wrap" style="color:var(--status-blue);"><i class="fa-solid fa-bag-shopping"></i></div>
+                            <div class="activity-text-payload">
+                                <p>Sharon purchased Luxury Heels</p>
+                                <span>2 min ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-node-item">
+                            <div class="activity-icon-wrap" style="color:var(--status-green);"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="activity-text-payload">
+                                <p>Faith ordered Royal Dinner Dress</p>
+                                <span>5 min ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-node-item">
+                            <div class="activity-icon-wrap" style="color:var(--status-yellow);"><i class="fa-solid fa-user-plus"></i></div>
+                            <div class="activity-text-payload">
+                                <p>New customer registered</p>
+                                <span>9 min ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Showcase Table Module Registry -->
+                <div class="chart-card">
+                    <h4>Top Performing Storefront Assets</h4>
+                    <div class="premium-table-wrapper">
+                        <table class="premium-table">
+                            <thead>
+                                <tr><th>Product Reference Name</th><th>Warehouse Stock</th><th>Price Level</th><th>Sales Count</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Evening Glam Dress</strong></td>
+                                    <td>95 units available</td>
+                                    <td>Ksh 2,200</td>
+                                    <td><span class="metric-pill green">124 sold</span></td>
+                                    <td>
+                                        <div class="row-action-btn-group">
+                                            <button class="table-action-icon-btn" title="View"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="table-action-icon-btn" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                            <button class="table-action-icon-btn delete-btn" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Luxury Heels Variant</strong></td>
+                                    <td>53 units available</td>
+                                    <td>Ksh 2,500</td>
+                                    <td><span class="metric-pill green">97 sold</span></td>
+                                    <td>
+                                        <div class="row-action-btn-group">
+                                            <button class="table-action-icon-btn" title="View"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="table-action-icon-btn" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                            <button class="table-action-icon-btn delete-btn" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================== -->
+        <!--  VIEW PANEL 2: PRODUCTS HUB CATEGORY       -->
+        <!-- ========================================== -->
+        <div id="products-hub-view" class="view-panel">
+            <div class="chart-card">
+                <div class="products-view-header-row">
+                    <div>
+                        <h4 id="productsCategoryHeadingTitle">Active Products Registry</h4>
+                        <p style="font-size:13.5px; color:var(--text-secondary); margin-top:2px;">Displaying functional inventory management vectors synced with front-end catalogs.</p>
+                    </div>
+                    <button class="primary-add-btn" onclick="openAddProductAssetModal()">
+                        <i class="fa-solid fa-plus"></i> Add New Product
+                    </button>
+                </div>
+                
+                <div class="premium-table-wrapper">
+                    <table class="premium-table">
+                        <thead>
+                            <tr><th>Item Model SKU</th><th>Product Name Reference</th><th>Fulfillment Category</th><th>Current Warehouse Stock</th><th>Price Level</th><th>Status Action</th><th>Row Controls</th></tr>
+                        </thead>
+                        <tbody id="dynamicProductsTableBodyContainer"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!--  VIEW PANEL 3: UPGRADED ANALYTICS MODULES  -->
+        <!-- ========================================== -->
+        <div id="analytics-view" class="view-panel">
+            <section class="metrics-grid">
+                <div class="metric-card" style="padding: 16px 20px;">
+                    <span class="card-title">Average Session Length</span>
+                    <h3>4m 32s</h3>
+                    <span class="metric-pill green">+3.2% engagement</span>
+                </div>
+                <div class="metric-card" style="padding: 16px 20px;">
+                    <span class="card-title">Global Site Bounce Rate</span>
+                    <h3>24.1%</h3>
+                    <span class="metric-pill green">Healthy bound (-1.5%)</span>
+                </div>
+                <div class="metric-card" style="padding: 16px 20px;">
+                    <span class="card-title">Realtime Page Views</span>
+                    <h3>12.8k Hits</h3>
+                    <span class="metric-pill blue">Desktop & Mobile channels</span>
+                </div>
+                <div class="metric-card" style="padding: 16px 20px;">
+                    <span class="card-title">Cart Abandons Matrix</span>
+                    <h3>14.2%</h3>
+                    <span class="metric-pill red">Optimization suggested</span>
+                </div>
+            </section>
+
+            <div class="visual-charts-split">
+                <div class="chart-card">
+                    <h4>Overall Website Traffic & Conversion Performance</h4>
+                    <div style="height: 220px; position: relative;"><canvas id="websitePerformanceChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h4>Individual Category Performance Distribution</h4>
+                    <div style="height: 220px; position: relative;"><canvas id="individualCategoryPerformanceChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h4>Revenue Generation Structural Breakdown Analysis</h4>
+                    <div class="filter-tab-bar">
+                        <button class="filter-btn active-tab" onclick="updateRevenueTimeframeDataChart(this, 'day')">Today</button>
+                        <button class="filter-btn" onclick="updateRevenueTimeframeDataChart(this, 'week')">This Week</button>
+                        <button class="filter-btn" onclick="updateRevenueTimeframeDataChart(this, 'month')">This Month</button>
+                        <button class="filter-btn" onclick="updateRevenueTimeframeDataChart(this, 'year')">This Year</button>
+                    </div>
+                </div>
+                <div style="height: 250px; position: relative;"><canvas id="dynamicTimeframeRevenueChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!--  VIEW PANEL 4: ORDER REGISTRY & CALENDAR   -->
+        <!-- ========================================== -->
+        <div id="orders-view" class="view-panel">
+            <div class="calendar-split-layout">
+                <div class="chart-card">
+                    <div class="calendar-wrapper">
+                        <div class="calendar-month-header">
+                            <span id="calendarMonthTitleLabel">June 2026</span>
+                            <div style="display:flex; gap:8px;">
+                                <button class="action-icon-btn" style="width:30px; height:30px;" onclick="shiftCalendarMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button class="action-icon-btn" style="width:30px; height:30px;" onclick="shiftCalendarMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="calendar-grid" id="calendarDaysGridBox"></div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h4 style="margin-bottom:12px;"><i class="fa-solid fa-truck-ramp-box" style="color:var(--status-blue); margin-right:8px;"></i> Day Delivery Manifest</h4>
+                    <div id="calendarEventsStatusDisplayArea" class="calendar-event-pane">
+                        <div class="empty-event-notice">Select any high-priority marked day date to see active delivery routing manifests.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h4>System Order Fulfillment Queue Management</h4>
+                <div class="premium-table-wrapper">
+                    <table class="premium-table">
+                        <thead><tr><th>Order ID</th><th>Customer Name</th><th>Items Stack</th><th>Total Bill</th><th>Delivery Date</th><th>Status State</th></tr></thead>
+                        <tbody>
+                            <tr><td>#SWM-2041</td><td>Sharon Kamau</td><td>Luxury Heels (x1)</td><td>Ksh 8,500</td><td>June 22, 2026</td><td><span class="metric-pill blue">In-Transit</span></td></tr>
+                            <tr><td>#SWM-2040</td><td>Faith Mwangi</td><td>Royal Dinner Dress</td><td>Ksh 12,400</td><td>June 20, 2026</td><td><span class="metric-pill green">Delivered</span></td></tr>
+                            <tr><td>#SWM-2042</td><td>Alex Otieno</td><td>High-Waist Pleated Denim</td><td>Ksh 4,200</td><td>June 25, 2026</td><td><span class="metric-pill yellow">Pending Packing</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="customers-view" class="view-panel"><div class="chart-card"><h4>Active Client Demographics Ledger</h4></div></div>
+        <div id="marketing-view" class="view-panel"><div class="chart-card"><h4>Social Platform Ad Distribution</h4></div></div>
+        <div id="settings-view" class="view-panel"><div class="chart-card"><h4>Administrative Control Parameters</h4></div></div>
+
+    </main>
+
+    <!-- Interactive New Asset Modal Dialog Sheet Overlay -->
+    <div id="addProductAssetModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="drawer-header" style="margin-bottom:20px; padding-bottom:10px;">
+                <h4 style="font-size:16px;"><i class="fa-solid fa-folder-plus" style="color:var(--status-blue); margin-right:8px;"></i> Upload Product Asset</h4>
+                <button class="close-drawer-btn" onclick="closeAddProductAssetModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="newProductAssetForm" onsubmit="handleInboundProductSubmission(event)">
+                <div class="form-field-group">
+                    <label>Select Product Media Asset File</label>
+                    <input type="file" class="asset-file-picker" accept="image/*" required>
+                </div>
+                <div class="form-field-group">
+                    <label>Product Reference Name</label>
+                    <input type="text" id="formProdName" placeholder="e.g. Silk Strapless Jumpsuit" required>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-field-group">
+                        <label>Category Hub</label>
+                        <select id="formProdCategory">
+                            <option value="Dresses">Dresses</option>
+                            <option value="Mini Skirts">Mini Skirts</option>
+                            <option value="Shoes">Shoes</option>
+                            <option value="Jumpsuits">Jumpsuits</option>
+                            <option value="Accessories">Accessories</option>
+                        </select>
+                    </div>
+                    <div class="form-field-group">
+                        <label>Item SKU Code</label>
+                        <input type="text" id="formProdSku" placeholder="SKU-JS-401" required>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-field-group">
+                        <label>Warehouse Stock Units</label>
+                        <input type="number" id="formProdStock" placeholder="20" min="0" required>
+                    </div>
+                    <div class="form-field-group">
+                        <label>Price Level (Ksh)</label>
+                        <input type="text" id="formProdPrice" placeholder="Ksh 6,800" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="primary-add-btn" style="width:100%; justify-content:center; margin-top:10px; padding:12px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Save Item to Website Catalog
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script Application Logic Control Orchestration Infrastructure -->
+    <script>
+        let websitePerformanceChartInstance = null;
+        let individualCategoryChartInstance = null;
+        let dynamicRevenueChartInstance = null;
+        let currentActiveViewCategoryKey = 'Dresses';
+
+        let calendarContextDate = new Date(2026, 5, 20); // June 2026
+
+        const mockProductsInventoryDataset = {
+            'Dresses': [
+                { sku: 'SKU-DR-001', name: 'Royal Velvet Evening Dress', category: 'Dresses', stock: 45, price: 'Ksh 12,500', status: 'Healthy' },
+                { sku: 'SKU-DR-002', name: 'Summer Floral Maxi Variant', category: 'Dresses', stock: 12, price: 'Ksh 7,800', status: 'Low Stock' }
+            ],
+            'Mini Skirts': [
+                { sku: 'SKU-SK-081', name: 'Classic High-Waist Pleated Denim', category: 'Mini Skirts', stock: 24, price: 'Ksh 4,200', status: 'Healthy' }
+            ],
+            'Shoes': [
+                { sku: 'SKU-SH-102', name: 'Premium Stiletto Suede Heels', category: 'Shoes', stock: 15, price: 'Ksh 14,000', status: 'Healthy' }
+            ],
+            'Jumpsuits': [
+                { sku: 'SKU-JS-401', name: 'Premium Silk Strapless Jumpsuit', category: 'Jumpsuits', stock: 18, price: 'Ksh 6,800', status: 'Healthy' }
+            ],
+            'Accessories': [
+                { sku: 'SKU-AC-904', name: 'Quilted Leather Crossbody Bag', category: 'Accessories', stock: 4, price: 'Ksh 3,500', status: 'Low Stock' }
+            ]
+        };
+
+        const discreteRevenueTimeframeChartData = {
+            'day': { labels: ['08:00 AM', '12:00 PM', '04:00 PM', '06:00 PM'], data: [12000, 48000, 75000, 62000], label: 'Hourly Revenue (Ksh)' },
+            'week': { labels: ['Mon', 'Wed', 'Fri', 'Sun'], data: [145000, 134000, 290000, 310000], label: 'Daily Revenue (Ksh)' },
+            'month': { labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], data: [780000, 920000, 1150000, 870000], label: 'Weekly revenue (Ksh)' },
+            'year': { labels: ['Q1', 'Q2', 'Q3', 'Q4'], data: [3200000, 4500000, 3900000, 5800000], label: 'Quarterly Revenue (Ksh)' }
+        };
+
+        const systemDeliveryScheduleDatabase = {
+            '2026-06-20': [{ id: '#SWM-2040', customer: 'Faith Mwangi', item: 'Royal Dinner Dress', bill: 'Ksh 12,400', state: 'Delivered', style: 'green' }],
+            '2026-06-22': [{ id: '#SWM-2041', customer: 'Sharon Kamau', item: 'Premium Luxury Heels', bill: 'Ksh 8,500', state: 'In-Transit', style: 'blue' }],
+            '2026-06-25': [{ id: '#SWM-2042', customer: 'Alex Otieno', item: 'High-Waist Pleated Denim', bill: 'Ksh 4,200', state: 'Pending Packing', style: 'yellow' }]
+        };
+
+        function renderDeliveryCalendarLayout() {
+            const daysGridContainer = document.getElementById('calendarDaysGridBox');
+            const calendarTitleNode = document.getElementById('calendarMonthTitleLabel');
+            if(!daysGridContainer) return;
+            
+            daysGridContainer.innerHTML = '';
+            const monthNamesList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            calendarTitleNode.innerText = `${monthNamesList[calendarContextDate.getMonth()]} ${calendarContextDate.getFullYear()}`;
+
+            const weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            weekdayLabels.forEach(label => {
+                daysGridContainer.insertAdjacentHTML('beforeend', `<div class="calendar-day-label">${label}</div>`);
+            });
+
+            const processingYear = calendarContextDate.getFullYear();
+            const processingMonth = calendarContextDate.getMonth();
+            
+            const structuralFirstDayIndex = new Date(processingYear, processingMonth, 1).getDay();
+            const dynamicTotalDaysCount = new Date(processingYear, processingMonth + 1, 0).getDate();
+
+            for (let spacerIdx = 0; spacerIdx < structuralFirstDayIndex; spacerIdx++) {
+                daysGridContainer.insertAdjacentHTML('beforeend', `<div></div>`);
+            }
+
+            for (let activeDayNum = 1; activeDayNum <= dynamicTotalDaysCount; activeDayNum++) {
+                const standardizedDateStringKey = `${processingYear}-${String(processingMonth + 1).padStart(2, '0')}-${String(activeDayNum).padStart(2, '0')}`;
+                
+                let conditionalClasses = '';
+                if (activeDayNum === 20 && processingMonth === 5 && processingYear === 2026) conditionalClasses += ' current-today';
+                if (systemDeliveryScheduleDatabase[standardizedDateStringKey]) conditionalClasses += ' has-delivery';
+
+                const dayCellHtml = `<div class="calendar-cell${conditionalClasses}" onclick="selectCalendarDateNode(this, '${standardizedDateStringKey}')">${activeDayNum}</div>`;
+                daysGridContainer.insertAdjacentHTML('beforeend', dayCellHtml);
+            }
+        }
+
+        function shiftCalendarMonth(directionStepOffset) {
+            calendarContextDate.setMonth(calendarContextDate.getMonth() + directionStepOffset);
+            renderDeliveryCalendarLayout();
+            document.getElementById('calendarEventsStatusDisplayArea').innerHTML = '<div class="empty-event-notice">Select any high-priority marked day date to see active delivery routing manifests.</div>';
+        }
+
+        function selectCalendarDateNode(cellDOMElement, exactTargetedDateKey) {
+            document.querySelectorAll('.calendar-cell').forEach(c => c.classList.remove('selected-date'));
+            cellDOMElement.classList.add('selected-date');
+
+            const contentStatusNode = document.getElementById('calendarEventsStatusDisplayArea');
+            contentStatusNode.innerHTML = '';
+
+            const identifiedManifestEvents = systemDeliveryScheduleDatabase[exactTargetedDateKey];
+            if (!identifiedManifestEvents || identifiedManifestEvents.length === 0) {
+                contentStatusNode.innerHTML = `<div class="empty-event-notice">No client delivery dispatches scheduled for ${exactTargetedDateKey}.</div>`;
+                return;
+            }
+
+            identifiedManifestEvents.forEach(manifestItem => {
+                const eventCardHtmlStr = `
+                    <div class="event-detail-card" style="border-left-color: var(--status-${manifestItem.style});">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong style="font-size:13.5px;">${manifestItem.id} — ${manifestItem.customer}</strong>
+                            <span class="metric-pill ${manifestItem.style}">${manifestItem.state}</span>
+                        </div>
+                        <div style="font-size:12.5px; color:var(--text-secondary); margin-top:3px;">
+                            <p><i class="fa-solid fa-shirt"></i> Package: ${manifestItem.item}</p>
+                            <p style="margin-top:2px;"><i class="fa-solid fa-wallet"></i> Value Invoiced: ${manifestItem.bill}</p>
+                        </div>
+                    </div>`;
+                contentStatusNode.insertAdjacentHTML('beforeend', eventCardHtmlStr);
+            });
+        }
+
+        function openAddProductAssetModal() { document.getElementById('addProductAssetModal').style.display = 'flex'; }
+        function closeAddProductAssetModal() {
+            document.getElementById('addProductAssetModal').style.display = 'none';
+            document.getElementById('newProductAssetForm').reset();
+        }
+
+        function handleInboundProductSubmission(event) {
+            event.preventDefault();
+            const targetCategory = document.getElementById('formProdCategory').value;
+            const stockValue = parseInt(document.getElementById('formProdStock').value);
+            
+            let currentStatus = 'Healthy';
+            if (stockValue === 0) currentStatus = 'Out of Stock';
+            else if (stockValue <= 15) currentStatus = 'Low Stock';
+
+            const payloadItem = {
+                sku: document.getElementById('formProdSku').value.toUpperCase(),
+                name: document.getElementById('formProdName').value,
+                category: targetCategory,
+                stock: stockValue,
+                price: document.getElementById('formProdPrice').value.startsWith('Ksh') ? 
+                       document.getElementById('formProdPrice').value : `Ksh ${document.getElementById('formProdPrice').value}`,
+                status: currentStatus
+            };
+
+            if (!mockProductsInventoryDataset[targetCategory]) mockProductsInventoryDataset[targetCategory] = [];
+            mockProductsInventoryDataset[targetCategory].push(payloadItem);
+            closeAddProductAssetModal();
+
+            const matchedSubmenuAnchorNode = Array.from(document.querySelectorAll('.submenu a'))
+                .find(anchor => anchor.innerText.trim() === targetCategory);
+                
+            if(matchedSubmenuAnchorNode) loadProductsCategoryView(matchedSubmenuAnchorNode, targetCategory);
+        }
+
+        function revealMetricDetails(metricTypeKey, cardElementNode) {
+            document.querySelectorAll('.metric-card').forEach(card => card.classList.remove('selected-metric-card'));
+            cardElementNode.classList.add('selected-metric-card');
+
+            const drawerPanel = document.getElementById('metricDetailsDrawer');
+            const titleNode = document.getElementById('drawerPanelTitle');
+            const contentNode = document.getElementById('drawerPanelContentSpace');
+
+            let panelTitleHtml = '';
+            let innerBodyContentHtml = '';
+
+            switch(metricTypeKey) {
+                case 'items-sold':
+                    panelTitleHtml = '<i class="fa-solid fa-basket-shopping" style="color:var(--status-green); margin-right:8px;"></i> Total Items Sold Dispatch Log';
+                    innerBodyContentHtml = `
+                        <table class="premium-table">
+                            <thead><tr><th>SKU Product</th><th>Category</th><th>Quantity Checked Out</th><th>Sales Channels</th></tr></thead>
+                            <tbody>
+                                <tr><td>Royal Velvet Evening Dress</td><td>Dresses</td><td>840 items</td><td>WhatsApp Redirects</td></tr>
+                                <tr><td>High-Waist Pleated Denim</td><td>Mini Skirts</td><td>412 items</td><td>Direct Web Portal</td></tr>
+                            </tbody>
+                        </table>`;
+                    break;
+                case 'gross-earnings':
+                    panelTitleHtml = '<i class="fa-solid fa-money-bill-wave" style="color:var(--status-blue); margin-right:8px;"></i> Gross Revenue Settlement Channels';
+                    innerBodyContentHtml = `
+                        <table class="premium-table">
+                            <thead><tr><th>Gateways System</th><th>Transaction Reference Log</th><th>Settled Sum</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>M-Pesa Till API</td><td>TXN-MP-79204</td><td>Ksh 245,000</td><td><span class="metric-pill green">Cleared</span></td></tr>
+                            </tbody>
+                        </table>`;
+                    break;
+                case 'active-clients':
+                    panelTitleHtml = '<i class="fa-solid fa-users-viewfinder" style="color:var(--status-yellow); margin-right:8px;"></i> Active Client Demographics Overview';
+                    innerBodyContentHtml = `
+                        <table class="premium-table">
+                            <thead><tr><th>User Location Profile</th><th>Registered Device</th><th>Volume Orders Placed</th></tr></thead>
+                            <tbody>
+                                <tr><td>Nairobi Metropolitan Area</td><td>Mobile (Chrome)</td><td>584 users</td></tr>
+                            </tbody>
+                        </table>`;
+                    break;
+                case 'incoming-orders':
+                    panelTitleHtml = '<i class="fa-solid fa-bell" style="color:var(--status-red); margin-right:8px;"></i> Live Real-time Order Stream';
+                    innerBodyContentHtml = `
+                        <table class="premium-table">
+                            <thead><tr><th>Order ID Tag</th><th>Client Reference</th><th>Selected Package</th><th>Fulfillment State</th></tr></thead>
+                            <tbody>
+                                <tr><td>#SWM-2045</td><td>Ann Mwangi</td><td>Royal Velvet Evening Dress (x1)</td><td><span class="metric-pill red">Awaiting Dispatch</span></td></tr>
+                            </tbody>
+                        </table>`;
+                    break;
+            }
+
+            titleNode.innerHTML = panelTitleHtml;
+            contentNode.innerHTML = innerBodyContentHtml;
+            drawerPanel.style.display = 'block';
+            drawerPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeMetricDetailsDrawer() {
+            document.getElementById('metricDetailsDrawer').style.display = 'none';
+            document.querySelectorAll('.metric-card').forEach(card => card.classList.remove('selected-metric-card'));
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            setTimeout(() => {
+                const skeleton = document.getElementById('skeletonFinance');
+                if(skeleton) skeleton.classList.add('hidden');
+                executeSmoothCounterNumbersSequence();
+            }, 300);
+
+            initializeOverviewDashboardDefaultCharts();
+            initializeAdvancedAnalyticsViewCharts();
+            renderDeliveryCalendarLayout();
+        });
+
+        function switchView(clickedLinkNode, targetViewId) {
+            document.querySelectorAll('.sidebar-menu a').forEach(link => link.classList.remove('active'));
+            document.querySelectorAll('.submenu a').forEach(sub => sub.classList.remove('sub-active'));
+            if(clickedLinkNode && clickedLinkNode.tagName === 'A') clickedLinkNode.classList.add('active');
+
+            document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active-view'));
+            const targetedPanel = document.getElementById(targetViewId);
+            if(targetedPanel) targetedPanel.classList.add('active-view');
+            closeMetricDetailsDrawer();
+        }
+
+        function loadProductsCategoryView(submenuItemAnchorNode, selectedCategoryKey) {
+            currentActiveViewCategoryKey = selectedCategoryKey;
+            document.querySelectorAll('.sidebar-menu a').forEach(link => link.classList.remove('active'));
+            document.querySelectorAll('.submenu a').forEach(sub => sub.classList.remove('sub-active'));
+            
+            submenuItemAnchorNode.classList.add('sub-active');
+            const productParentHeader = document.querySelector('#productsMenuWrapper > a');
+            if(productParentHeader) productParentHeader.classList.add('active');
+
+            document.getElementById('productsCategoryHeadingTitle').innerText = `${selectedCategoryKey} Catalog Registry`;
+
+            const targetTableBody = document.getElementById('dynamicProductsTableBodyContainer');
+            targetTableBody.innerHTML = '';
+
+            const productItemsList = mockProductsInventoryDataset[selectedCategoryKey] || [];
+            productItemsList.forEach(item => {
+                let statusPillClass = 'green';
+                if (item.status === 'Low Stock') statusPillClass = 'yellow';
+                if (item.status === 'Out of Stock') statusPillClass = 'red';
+
+                const rowHtmlString = `
+                    <tr>
+                        <td><strong>${item.sku}</strong></td>
+                        <td>${item.name}</td>
+                        <td>${item.category}</td>
+                        <td>${item.stock} units</td>
+                        <td>${item.price}</td>
+                        <td><span class="metric-pill ${statusPillClass}">${item.status}</span></td>
+                        <td>
+                            <div class="row-action-btn-group">
+                                <button class="table-action-icon-btn" title="View"><i class="fa-solid fa-eye"></i></button>
+                                <button class="table-action-icon-btn" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="table-action-icon-btn delete-btn" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>`;
+                targetTableBody.insertAdjacentHTML('beforeend', rowHtmlString);
+            });
+
+            switchView(null, 'products-hub-view');
+        }
+
+        function updateRevenueTimeframeDataChart(tabButtonNode, selectedTimeframeKey) {
+            tabButtonNode.parentElement.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active-tab'));
+            tabButtonNode.classList.add('active-tab');
+
+            const targetedDatasetRecord = discreteRevenueTimeframeChartData[selectedTimeframeKey];
+            if(!targetedDatasetRecord || !dynamicRevenueChartInstance) return;
+
+            dynamicRevenueChartInstance.data.labels = targetedDatasetRecord.labels;
+            dynamicRevenueChartInstance.data.datasets[0].data = targetedDatasetRecord.data;
+            dynamicRevenueChartInstance.data.datasets[0].label = targetedDatasetRecord.label;
+            dynamicRevenueChartInstance.update();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('appSidebar');
+            const icon = document.getElementById('collapseIcon');
+            sidebar.classList.toggle('collapsed');
+            icon.className = sidebar.classList.contains('collapsed') ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left';
+        }
+        function toggleSubmenu(anchorNode) { anchorNode.closest('.menu-item-wrapper').classList.toggle('open'); }
+        function toggleNotifications() { document.getElementById('notifDropdown').classList.toggle('active'); }
+        
+        function toggleDarkMode() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const targetTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', targetTheme);
+            document.getElementById('themeIcon').className = targetTheme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        function executeSmoothCounterNumbersSequence() {
+            document.querySelectorAll('.counter-num').forEach(node => {
+                const targetCeilingVal = parseInt(node.getAttribute('data-target'));
+                let runningBaseVal = 0;
+                const incrementJumpStep = Math.ceil(targetCeilingVal / 40);
+                const countTimer = setInterval(() => {
+                    runningBaseVal += incrementJumpStep;
+                    if(runningBaseVal >= targetCeilingVal) {
+                        clearInterval(countTimer);
+                        node.innerText = targetCeilingVal.toLocaleString();
+                    } else { node.innerText = runningBaseVal.toLocaleString(); }
+                }, 12);
+            });
+        }
+
+        function initializeOverviewDashboardDefaultCharts() {
+            const ctxLine = document.getElementById('salesTrendsLineChart').getContext('2d');
+            const primaryGradient = ctxLine.createLinearGradient(0, 0, 0, 200);
+            primaryGradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
+            primaryGradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Weekly Revenue (Ksh)',
+                        data: [42000, 52000, 48000, 72000, 65000, 95000, 88000],
+                        borderColor: '#3b82f6',
+                        backgroundColor: primaryGradient,
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#3b82f6'
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { display: false } },
+                    animation: { duration: 1200, easing: 'easeOutQuart' }
+                }
+            });
+        }
+
+        function initializeAdvancedAnalyticsViewCharts() {
+            websitePerformanceChartInstance = new Chart(document.getElementById('websitePerformanceChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        { label: 'Mobile Store Traffic', data: [4500, 5100, 6200, 5800, 7100, 9500, 8900], backgroundColor: '#3b82f6', borderRadius: 4 },
+                        { label: 'Desktop Browser Hits', data: [1200, 1500, 1400, 1900, 2200, 3100, 2800], backgroundColor: '#1e293b', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+            });
+
+            individualCategoryChartInstance = new Chart(document.getElementById('individualCategoryPerformanceChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        { label: 'Dresses', data: [15, 22, 19, 34, 28, 45, 40], borderColor: '#10b981', borderWidth: 2, fill: false, tension: 0.3 },
+                        { label: 'Mini Skirts', data: [10, 14, 12, 20, 25, 30, 28], borderColor: '#3b82f6', borderWidth: 2, fill: false, tension: 0.3 },
+                        { label: 'Shoes', data: [8, 10, 15, 11, 18, 22, 19], borderColor: '#f59e0b', borderWidth: 2, fill: false, tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const initialDayDataset = discreteRevenueTimeframeChartData['day'];
+            dynamicRevenueChartInstance = new Chart(document.getElementById('dynamicTimeframeRevenueChart'), {
+                type: 'line',
+                data: {
+                    labels: initialDayDataset.labels,
+                    datasets: [{
+                        label: initialDayDataset.label,
+                        data: initialDayDataset.data,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.04)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    </script>
+</body>
+</html>
